@@ -1,0 +1,23 @@
+---
+item_type: post
+permalink: /posts/asis-dark-pixels/
+title: "ASIS CTF Quals 2026 · Dark Pixels"
+post_category: ctf-wargame
+post_categories:
+  - ctf-wargame
+category_label: CTF/Wargame
+writeup_featured: true
+post_date: 2026-12-25 11:06:00 +0900
+---
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="OLED I²C 캡처의 화면과 XOR 미끼를 지나 타이밍에서 니블 인덱스를 복원한 기록."><meta name="theme-color" content="#f7f7f3"><title>ASIS CTF Quals 2026 · Dark Pixels | dnrgus의 탐구 노트</title><link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><a class="skip-link" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../../">dnrgus <span>/ notes</span></a><nav class="site-nav" aria-label="주 메뉴"><a href="../../#categories">카테고리</a><a href="../../#writing">최근 글</a><a href="https://github.com/dnrgus" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="main" class="story-page wrap"><a class="back-link" href="../../categories/ctf-wargame/">CTF/Wargame 목록</a><article class="story"><header class="story-header"><p class="story-meta">CTF/Wargame <span aria-hidden="true">/</span> 2026.12.25</p><h1>ASIS CTF Quals 2026 · Dark Pixels</h1><p class="story-lead">OLED I²C 캡처의 화면과 XOR 미끼를 지나 타이밍에서 니블 인덱스를 복원한 기록.</p></header><div class="story-body"><p><strong>ASIS CTF Quals 2026 / Hardware</strong></p><section class="story-section"><h2>캡처에서 본 것</h2>
+<p>제공된 <code>capture.sal</code>은 Saleae Logic 2 캡처였습니다. SDA와 SCL에서 주소 <code>0x3c</code>의 I²C 쓰기 2,307개를 복원했고, 명령열과 132×64 GDDRAM 구조에서 SH1106 OLED로 판단했습니다. 긴 idle 구간을 프레임 경계로 보면 네 상태의 애니메이션이 두 번 반복됐습니다.</p>
+</section><section class="story-section"><h2>화면에 나온 두 미끼</h2>
+<p>프레임을 그대로 그리면 <code>ASIS{n0t_th3_r3al_fl...</code>이 보입니다. 다른 두 노이즈 프레임을 XOR하면 <code>ASIS{f4k3_x0r_tr4p_try_t1m1ng!__}</code>가 나옵니다. 둘 다 다음 분석 방향을 암시하는 미끼였습니다. 처음 만든 프레임 복원 코드에는 현재 트랜잭션을 반영하기 전에 스냅샷을 찍는 순서 오류도 있어, 경계의 마지막 쓰기가 빠졌습니다.</p>
+</section><section class="story-section"><h2>타이밍을 인덱스로 해석</h2>
+<p>이상한 시간 간격 16개를 그대로 문자로 바꾸는 시도도 답이 아니었습니다. 그 값들은 0부터 15까지의 순열이었습니다. 다음 I²C 데이터 쓰기는 8바이트, 곧 16니블이므로 시간 간격 값은 <strong>다음 쓰기에서 고를 니블의 위치</strong>로 해석할 수 있었습니다. <code>FC 42</code> 동기 표식을 기준으로 데이터를 정렬하고, 각 구간의 인덱스에 해당하는 니블을 이어 붙였습니다.</p>
+</section><section class="story-section"><h2>교차 확인</h2>
+<p>첫 애니메이션 루프와 둘째 루프에서 각각 <code>8869f3f44e794680b82ccf704f7b88e0</code>이라는 같은 32니블이 나왔습니다. 복원한 플래그는 <code>ASIS{8869f3f44e794680b82ccf704f7b88e0}</code>입니다. 화면을 그리는 데이터 자체보다 전송 간격과 다음 쓰기의 관계가 핵심이었습니다.</p></section><section class="story-section"><h2>기록 출처</h2><p>출처: 개인 CTF Knowledge Base의 해당 문제 풀이 기록. 팀 기록이나 로컬 검증 범위는 본문에 표시했습니다.</p></section></div></article><nav class="story-back" aria-label="글 목록"><a href="../../categories/ctf-wargame/">CTF/Wargame의 다른 글</a><a href="../../">처음으로</a></nav></main>
+<footer class="site-footer"><div class="wrap footer-inner"><strong>dnrgus의 탐구 노트</strong><span>기록과 결과물의 연결</span><a href="../../">처음으로</a></div></footer><script src="../../assets/site.js" defer></script></body></html>

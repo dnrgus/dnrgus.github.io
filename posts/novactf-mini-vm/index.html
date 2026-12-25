@@ -1,0 +1,22 @@
+---
+item_type: post
+permalink: /posts/novactf-mini-vm/
+title: "N0v4CTF 2026 · Mini VM"
+post_category: ctf-wargame
+post_categories:
+  - ctf-wargame
+category_label: CTF/Wargame
+writeup_featured: true
+post_date: 2026-12-25 11:03:00 +0900
+---
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="범위 검사 없는 1바이트 인덱스로 VM의 함수 포인터를 바꾼 풀이."><meta name="theme-color" content="#f7f7f3"><title>N0v4CTF 2026 · Mini VM | dnrgus의 탐구 노트</title><link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><a class="skip-link" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../../">dnrgus <span>/ notes</span></a><nav class="site-nav" aria-label="주 메뉴"><a href="../../#categories">카테고리</a><a href="../../#writing">최근 글</a><a href="https://github.com/dnrgus" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="main" class="story-page wrap"><a class="back-link" href="../../categories/ctf-wargame/">CTF/Wargame 목록</a><article class="story"><header class="story-header"><p class="story-meta">CTF/Wargame <span aria-hidden="true">/</span> 2026.12.25</p><h1>N0v4CTF 2026 · Mini VM</h1><p class="story-lead">범위 검사 없는 1바이트 인덱스로 VM의 함수 포인터를 바꾼 풀이.</p></header><div class="story-body"><p><strong>N0v4CTF 2026 / Reversing</strong></p><section class="story-section"><h2>VM 구조</h2>
+<p>프로그램은 바이트코드를 읽어 작은 VM에서 실행합니다. 명령어 1은 8바이트 값을 스택에 올리고, 3은 두 값을 더합니다. 명령어 6과 7은 뒤따르는 1바이트 인덱스로 <code>.bss</code> 슬롯을 쓰고 읽으며, 8은 함수 포인터 표의 슬롯을 호출합니다.</p>
+</section><section class="story-section"><h2>범위 밖 슬롯</h2>
+<p><code>0x4015bd</code>의 store 분기에는 인덱스 범위 검사가 없었습니다. 데이터 시작 주소는 <code>0x404080</code>이고 인덱스 16은 <code>0x404100</code>을 가리킵니다. 초기화 루틴이 바로 그 자리에 <code>dlsym("puts")</code>의 결과를 저장합니다. 즉 데이터 슬롯처럼 보이는 읽기·쓰기가 함수 포인터에 닿았습니다.</p>
+<p>먼저 명령어 7로 인덱스 16의 <code>puts</code> 주소를 스택에 올렸습니다. 제공된 libc에서 <code>system - puts = 0x58750 - 0x87cc0 = -0x2f570</code>을 더한 뒤 명령어 6으로 같은 슬롯에 썼습니다. 이제 인덱스 0의 함수 포인터 호출은 <code>puts</code> 대신 <code>system</code>을 실행합니다.</p>
+</section><section class="story-section"><h2>실행과 확인</h2>
+<p>실행할 명령 문자열을 앞쪽 데이터 슬롯에 적재하고 <code>0x404080</code>을 인자로 인덱스 0을 호출했습니다. 원격에서 <code>cat /flag*; cat flag* 2&gt;/dev/null</code>을 실행해 응답에서 플래그를 확인했습니다. 문제 제목의 ‘1 byte’는 범위 검사 없이 사용된 인덱스 한 바이트였습니다.</p></section><section class="story-section"><h2>기록 출처</h2><p>이 글은 <a href="../novactf-2026-team-ctf/">N0v4CTF 팀 참가기</a>의 풀이 기록을 문제별로 다시 정리했습니다.</p></section></div></article><nav class="story-back" aria-label="글 목록"><a href="../../categories/ctf-wargame/">CTF/Wargame의 다른 글</a><a href="../../">처음으로</a></nav></main>
+<footer class="site-footer"><div class="wrap footer-inner"><strong>dnrgus의 탐구 노트</strong><span>기록과 결과물의 연결</span><a href="../../">처음으로</a></div></footer><script src="../../assets/site.js" defer></script></body></html>

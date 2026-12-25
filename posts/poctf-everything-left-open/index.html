@@ -1,0 +1,22 @@
+---
+item_type: post
+permalink: /posts/poctf-everything-left-open/
+title: "POCTF 2026 · Everything Left Open"
+post_category: ctf-wargame
+post_categories:
+  - ctf-wargame
+category_label: CTF/Wargame
+writeup_featured: true
+post_date: 2026-12-25 11:08:00 +0900
+---
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Firefox 세션 복구 파일에서 제출 직전 폼 값을 찾은 포렌식 풀이."><meta name="theme-color" content="#f7f7f3"><title>POCTF 2026 · Everything Left Open | dnrgus의 탐구 노트</title><link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><a class="skip-link" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../../">dnrgus <span>/ notes</span></a><nav class="site-nav" aria-label="주 메뉴"><a href="../../#categories">카테고리</a><a href="../../#writing">최근 글</a><a href="https://github.com/dnrgus" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="main" class="story-page wrap"><a class="back-link" href="../../categories/ctf-wargame/">CTF/Wargame 목록</a><article class="story"><header class="story-header"><p class="story-meta">CTF/Wargame <span aria-hidden="true">/</span> 2026.12.25</p><h1>POCTF 2026 · Everything Left Open</h1><p class="story-lead">Firefox 세션 복구 파일에서 제출 직전 폼 값을 찾은 포렌식 풀이.</p></header><div class="story-body"><p><strong>POCTF 2026 / Forensics</strong></p><section class="story-section"><h2>어디를 먼저 볼 것인가</h2>
+<p>문제는 잠금이 풀린 노트북에서 브라우저가 열린 채 폼을 작성하다 중단됐다고 설명합니다. 제공된 ZIP에는 Firefox 프로필의 <code>places.sqlite</code>, <code>formhistory.sqlite</code>, <code>logins.json</code>, <code>sessionstore-backups/recovery.jsonlz4</code>가 있었습니다. 찾을 것은 저장 비밀번호보다 제출 직전 폼 값이라고 보고 세션 복구 파일을 우선 확인했습니다.</p>
+</section><section class="story-section"><h2>보조 단서</h2>
+<p>방문 기록의 마지막 주요 페이지는 SPR의 LSSF provenance 페이지였고, 북마크에는 <code>flag draft (do not lose)</code>가 있었습니다. 폼 기록에는 LSSF 관련 검색어가 남았지만 플래그 자체는 없었습니다. 이 단서들은 세션 복구 데이터의 마지막 활성 탭을 확인할 이유가 됐습니다.</p>
+</section><section class="story-section"><h2><code>recovery.jsonlz4</code> 복원</h2>
+<p>파일은 <code>mozLz40\x00</code> 8바이트 헤더, little-endian 원본 JSON 길이 4바이트, raw LZ4 블록으로 이루어져 있습니다. 압축을 풀면 658바이트 JSON이 나오고 마지막 탭의 URL과 <code>formdata</code>가 보입니다. <code>formdata.id.artifact-flag</code>에 <code>POCTF{109.1018.5SHHDXTTYLQHBA4F.UHK4O3C643QSDUSJGFHDGDIXRB}</code>가 그대로 남아 있었습니다.</p>
+<p>KB의 <code>solve.py</code>는 프로필에서 해당 파일을 찾아 헤더를 확인하고 압축을 해제한 다음 JSON에서 플래그 형식을 검색합니다. 로컬 ZIP에서 같은 값을 재현했고 검증 상태는 <code>PASS</code>입니다. 제공 자료에는 실제 제출용 원격 주소가 없어, 이 기록의 검증 범위는 파일에서의 플래그 복구까지입니다.</p></section><section class="story-section"><h2>기록 출처</h2><p>출처: 개인 CTF Knowledge Base의 해당 문제 풀이 기록. 팀 기록이나 로컬 검증 범위는 본문에 표시했습니다.</p></section></div></article><nav class="story-back" aria-label="글 목록"><a href="../../categories/ctf-wargame/">CTF/Wargame의 다른 글</a><a href="../../">처음으로</a></nav></main>
+<footer class="site-footer"><div class="wrap footer-inner"><strong>dnrgus의 탐구 노트</strong><span>기록과 결과물의 연결</span><a href="../../">처음으로</a></div></footer><script src="../../assets/site.js" defer></script></body></html>

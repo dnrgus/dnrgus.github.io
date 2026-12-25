@@ -1,0 +1,22 @@
+---
+item_type: post
+permalink: /posts/novactf-no-win/
+title: "N0v4CTF 2026 · No win"
+post_category: ctf-wargame
+post_categories:
+  - ctf-wargame
+category_label: CTF/Wargame
+writeup_featured: true
+post_date: 2026-12-25 11:01:00 +0900
+---
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="72바이트 스택 오버플로를 정적 바이너리의 시스템콜 가젯으로 연결한 풀이."><meta name="theme-color" content="#f7f7f3"><title>N0v4CTF 2026 · No win | dnrgus의 탐구 노트</title><link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><a class="skip-link" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../../">dnrgus <span>/ notes</span></a><nav class="site-nav" aria-label="주 메뉴"><a href="../../#categories">카테고리</a><a href="../../#writing">최근 글</a><a href="https://github.com/dnrgus" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="main" class="story-page wrap"><a class="back-link" href="../../categories/ctf-wargame/">CTF/Wargame 목록</a><article class="story"><header class="story-header"><p class="story-meta">CTF/Wargame <span aria-hidden="true">/</span> 2026.12.25</p><h1>N0v4CTF 2026 · No win</h1><p class="story-lead">72바이트 스택 오버플로를 정적 바이너리의 시스템콜 가젯으로 연결한 풀이.</p></header><div class="story-body"><p><strong>N0v4CTF 2026 / Pwn</strong></p><section class="story-section"><h2>진입점</h2>
+<p>제공된 <code>chall.c</code>는 64바이트 스택 배열에 <code>read(0, buf, 512)</code>를 호출했습니다. 디스어셈블리에서 버퍼는 <code>rbp-0x40</code>, 저장된 반환 주소는 <code>rbp+8</code>에 있어 반환 주소까지 72바이트였습니다. 이 바이너리의 <code>main</code>에는 스택 카나리 검사도 없었습니다.</p>
+</section><section class="story-section"><h2>ROP 구성</h2>
+<p>정적 링크이고 PIE가 꺼져 있어 가젯 주소가 실행마다 바뀌지 않았습니다. 먼저 <code>read(0, .bss+0x100, 8)</code>로 쓰기 가능한 영역에 <code>/bin/sh</code>를 넣었습니다. 그다음 <code>rax=59</code>, <code>rdi=.bss+0x100</code>, <code>rsi=0</code>, <code>rdx=0</code>을 준비해 <code>execve</code> 시스템콜을 호출했습니다.</p>
+<p>필요한 가젯은 <code>pop rdi; pop rbp; ret</code> (<code>0x402128</code>), <code>pop rsi; pop rbp; ret</code> (<code>0x40a3c2</code>), <code>pop rdx; ret</code> (<code>0x413210</code>), <code>pop rax; ret</code> (<code>0x427eeb</code>), <code>syscall; ret</code> (<code>0x410f46</code>)였습니다. 앞의 두 가젯에는 <code>pop rbp</code>가 하나씩 더 있어 체인에도 그만큼의 채움 값을 넣었습니다.</p>
+</section><section class="story-section"><h2>결과</h2>
+<p>페이로드는 512바이트 입력 제한 안에 들어갔습니다. 셸을 얻은 뒤 <code>cat /app/flag.txt</code>로 플래그를 확인했습니다. 이 문제에서 중요한 판단은 오버플로 자체보다, 고정 주소의 가젯을 이용해 문자열 적재와 시스템콜을 한 번의 체인에 넣는 순서였습니다.</p></section><section class="story-section"><h2>기록 출처</h2><p>이 글은 <a href="../novactf-2026-team-ctf/">N0v4CTF 팀 참가기</a>의 풀이 기록을 문제별로 다시 정리했습니다.</p></section></div></article><nav class="story-back" aria-label="글 목록"><a href="../../categories/ctf-wargame/">CTF/Wargame의 다른 글</a><a href="../../">처음으로</a></nav></main>
+<footer class="site-footer"><div class="wrap footer-inner"><strong>dnrgus의 탐구 노트</strong><span>기록과 결과물의 연결</span><a href="../../">처음으로</a></div></footer><script src="../../assets/site.js" defer></script></body></html>

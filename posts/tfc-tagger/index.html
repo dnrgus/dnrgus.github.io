@@ -1,0 +1,24 @@
+---
+item_type: post
+permalink: /posts/tfc-tagger/
+title: "TFC CTF 2026 · Tagger"
+post_category: ctf-wargame
+post_categories:
+  - ctf-wargame
+category_label: CTF/Wargame
+writeup_featured: true
+post_date: 2026-12-25 11:07:00 +0900
+---
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="사용자명 캐시 충돌로 관리자 봇에 저장형 XSS를 전달한 웹 문제."><meta name="theme-color" content="#f7f7f3"><title>TFC CTF 2026 · Tagger | dnrgus의 탐구 노트</title><link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><a class="skip-link" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../../">dnrgus <span>/ notes</span></a><nav class="site-nav" aria-label="주 메뉴"><a href="../../#categories">카테고리</a><a href="../../#writing">최근 글</a><a href="https://github.com/dnrgus" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="main" class="story-page wrap"><a class="back-link" href="../../categories/ctf-wargame/">CTF/Wargame 목록</a><article class="story"><header class="story-header"><p class="story-meta">CTF/Wargame <span aria-hidden="true">/</span> 2026.12.25</p><h1>TFC CTF 2026 · Tagger</h1><p class="story-lead">사용자명 캐시 충돌로 관리자 봇에 저장형 XSS를 전달한 웹 문제.</p></header><div class="story-body"><p><strong>TFC CTF 2026 / Web</strong></p><section class="story-section"><h2>봇의 과제</h2>
+<p>Tagger는 Express와 EJS로 만든 메신저입니다. 봇은 주기적으로 <code>Hacker</code> 계정에서 <code>FlagHolder</code> 대화를 연 다음, 미리보기가 정확히 <code>Give me the flag!</code>이면 <code>FlagHolder</code>가 플래그를 답장합니다. 공격자는 두 계정의 비밀번호를 모릅니다. 제공된 앱 코드와 로컬 풀이 기록을 기준으로 흐름을 정리했습니다.</p>
+</section><section class="story-section"><h2>계정이 달라도 같은 캐시 키</h2>
+<p>메시지 기록 캐시는 사용자 ID가 아니라 <code>username.trim()</code>으로 만든 키를 썼습니다. 서버의 가입 정규식은 이름에 공백을 허용했습니다. 그래서 <code>Hacker</code>와 <code>FlagHolder</code>라는 공격자 계정을 만들면, 공백을 제거한 캐시 키가 실제 봇 계정의 <code>Hacker:FlagHolder</code>와 같아집니다. 공격자 대화를 캐시에 올린 뒤 봇이 진짜 대화를 열면 그 메시지를 받습니다.</p>
+</section><section class="story-section"><h2>저장형 XSS</h2>
+<p>메시지 렌더러는 HTML을 이스케이프하지 않았고, 요청 본문의 <code>type</code>, <code>content</code>, <code>attributes</code>가 메시지 모델에 반영됐습니다. 속성값 필터가 괄호와 따옴표를 막았지만 이벤트 핸들러 자체는 허용했고 CSP에도 <code>unsafe-inline</code>과 <code>unsafe-eval</code>이 있었습니다. 풀이에서는 악성 스크립트를 한 메시지의 텍스트에 두고, 다른 메시지의 이벤트 핸들러가 <code>window.onerror=eval</code>과 <code>throw</code>를 이용해 실행하도록 나눴습니다. 최종 실행 트리거는 CSS 애니메이션 이벤트였습니다.</p>
+</section><section class="story-section"><h2>플래그까지의 흐름</h2>
+<p>봇의 <code>Hacker</code> 세션에서 스크립트가 <code>Give me the flag!</code>를 보냈습니다. 다음 봇 단계에서 <code>FlagHolder</code>가 플래그를 답장했습니다. 캐시 키 충돌을 다시 이용해 해당 대화가 공격자 쪽에 보이게 했습니다. 풀이 기록의 결과는 <code>TFCCTF{Tagg3r_m15C0muN1cA710n}</code>입니다.</p>
+<p>문제의 핵심은 캐시가 다른 사용자 쌍을 같은 대화로 취급한 점입니다. HTML 렌더링 문제만 고쳐도 스크립트 실행은 막히지만, 캐시 키에는 사용자 ID를 써야 대화 내용의 섞임도 해결됩니다.</p></section><section class="story-section"><h2>기록 출처</h2><p>출처: 개인 CTF Knowledge Base의 해당 문제 풀이 기록. 팀 기록이나 로컬 검증 범위는 본문에 표시했습니다.</p></section></div></article><nav class="story-back" aria-label="글 목록"><a href="../../categories/ctf-wargame/">CTF/Wargame의 다른 글</a><a href="../../">처음으로</a></nav></main>
+<footer class="site-footer"><div class="wrap footer-inner"><strong>dnrgus의 탐구 노트</strong><span>기록과 결과물의 연결</span><a href="../../">처음으로</a></div></footer><script src="../../assets/site.js" defer></script></body></html>
