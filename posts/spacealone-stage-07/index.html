@@ -1,0 +1,20 @@
+---
+item_type: post
+permalink: /posts/spacealone-stage-07/
+title: "SpaceAlone · Stage 07 — Wired at the Vault"
+post_category: ctf-wargame
+post_categories:
+  - ctf-wargame
+category_label: CTF/Wargame
+writeup_series: spacealone
+stage_number: 7
+post_date: 2026-12-30 12:07:00 +0900
+---
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="동적 연결 정보와 메모리 보호 설정의 역할을 살펴본 일곱 번째 단계."><meta name="theme-color" content="#f7f7f3"><title>SpaceAlone · Stage 07 — Wired at the Vault | dnrgus의 탐구 노트</title><link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/site.css"></head>
+<body><a class="skip-link" href="#main">본문으로 건너뛰기</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="../../">dnrgus <span>/ notes</span></a><nav class="site-nav" aria-label="주 메뉴"><a href="../../#categories">카테고리</a><a href="../../#writing">최근 글</a><a href="https://github.com/dnrgus" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="main" class="story-page wrap"><a class="back-link" href="../../categories/ctf-wargame/">CTF/Wargame 목록</a><article class="story">
+<header class="story-header"><p class="story-meta">CTF/Wargame <span aria-hidden="true">/</span> 2026.12.30</p><h1>SpaceAlone · Stage 07 — Wired at the Vault</h1><p class="story-lead">동적 연결 정보와 메모리 보호 설정의 역할을 살펴본 일곱 번째 단계.</p></header>
+<div class="story-body"><section class="story-section"><h2>기록의 범위</h2><p>사용자가 제공한 SpaceAlone 실습 기록을 학습 개요와 결과 중심으로 편집했다. 구체적인 공격 코드, 주소, 보호기법 우회 절차는 생략했다. 이 글에서 말하는 관찰과 결과는 첨부 원문에 근거하며, 게시를 위한 사이트 검증과 문제 풀이의 재현 검증은 별개다.</p></section><section class="story-section"><h2>학습 주제</h2><p>배열 인덱스 검사와 입력 길이 제한을 살펴보며 동적 연결 정보의 보호 설정을 함께 확인했다. 카나리와 RELRO가 각각 어떤 대상을 보호하는지 구분하는 것이 학습 주제였다.</p></section><section class="story-section"><h2>원문에 남은 관찰</h2><p>원문에는 동적 연결 구조를 조사하고 메모리 페이지의 권한을 확인한 과정이 적혀 있다. 디버깅용 복사본과 원본 실행 파일에서 권한 결과가 달랐다는 점도 기록되어 있다.</p></section><section class="story-section"><h2>결과와 검증 범위</h2><p>원문에 따르면 복사본에서는 UID 507이 유지되었고 원본에서는 UID 508을 확인했다. 이 차이는 첨부 기록의 관찰이며, 게시 과정에서 다시 실행해 확인한 사실은 아니다.</p></section><section class="story-section"><h2>배운 점</h2><p>배열 인덱스의 허용 범위와 입력 크기를 모두 검증해야 한다. 보호 설정 하나만으로 모든 메모리 오류가 방지된다고 가정해서는 안 되며, 파일 소유권과 실행 권한도 함께 확인해야 한다.</p></section><section class="story-section"><h2>기록 출처</h2><p>제공 자료: SpaceAlone-GitHub-Pages.zip의 해당 스테이지 HTML. 원문은 <a href="https://github.com/hspace-io/Space_Alone">SpaceAlone 공식 프로젝트</a>의 교육용 로컬 VM 실습 기록이라고 설명한다. 게시 날짜와 단계 제목은 첨부 원문의 메타데이터를 유지했다. 단계 이동 비밀번호는 싣지 않는다.</p></section></div></article>
+<nav class="story-back" aria-label="스테이지 이동"><a href="../spacealone-stage-06/">← Stage 06</a> · <a href="../spacealone-stage-08/">Stage 08 →</a><a href="../../categories/ctf-wargame/">전체 목록</a></nav></main>
+<footer class="site-footer"><div class="wrap footer-inner"><strong>dnrgus의 탐구 노트</strong><span>기록과 결과물의 연결</span><a href="../../">처음으로</a></div></footer><script src="../../assets/site.js" defer></script></body></html>
